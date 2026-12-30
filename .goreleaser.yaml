@@ -1,0 +1,89 @@
+# GoReleaser configuration for SpotUsage
+project_name: spotUsage
+
+before:
+    hooks:
+        - go mod download
+        - go mod verify
+
+builds:
+    - id: spotUsage-backend
+      main: ./backend
+      binary: spotUsage-backend
+      flags:
+          - -trimpath
+      ldflags:
+          - -s
+          - -w
+          - -X github.com/amarbabu/spotUsage/version.Version={{.Version}}
+          - -X github.com/amarbabu/spotUsage/version.Commit={{.Commit}}
+          - -X github.com/amarbabu/spotUsage/version.BuildDate={{.Date}}
+      env:
+          - CGO_ENABLED=1
+      goos:
+          - darwin
+          - linux
+      goarch:
+          - amd64
+          - arm64
+      targets:
+          - darwin_amd64
+          - darwin_arm64
+          - linux_amd64
+          - linux_arm64
+
+    - id: spotusage-cli
+      main: ./cli
+      binary: spotusage
+      flags:
+          - -trimpath
+      ldflags:
+          - -s
+          - -w
+          - -X github.com/amarbabu/spotUsage/version.Version={{.Version}}
+          - -X github.com/amarbabu/spotUsage/version.Commit={{.Commit}}
+          - -X github.com/amarbabu/spotUsage/version.BuildDate={{.Date}}
+      env:
+          - CGO_ENABLED=0
+      goos:
+          - darwin
+          - linux
+      goarch:
+          - amd64
+          - arm64
+
+archives:
+    - id: spotUsage-backend
+      builds:
+          - spotUsage-backend
+      format: tar.gz
+      format_overrides:
+          - goos: windows
+            format: zip
+      name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+      replacements:
+          darwin: macOS
+          amd64: x86_64
+
+    - id: spotusage-cli
+      builds:
+          - spotusage-cli
+      format: tar.gz
+      format_overrides:
+          - goos: windows
+            format: zip
+      name_template: 'spotusage-cli_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+      replacements:
+          darwin: macOS
+          amd64: x86_64
+
+release:
+    draft: true
+    prerelease: false
+
+changelog:
+    sort: asc
+    filters:
+        exclude:
+            - '^docs:'
+            - '^test:'

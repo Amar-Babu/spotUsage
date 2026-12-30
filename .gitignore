@@ -1,0 +1,46 @@
+# Go
+*.o
+*.a
+*.so
+.DS_Store
+dist/
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Agent worktrees (isolated scratch trees for spawned background agents)
+.claude/worktrees/
+
+# Electron
+node_modules/
+out/
+.env.local
+*.log
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend
+frontend/dist/
+frontend/node_modules/
+frontend/.next
+
+# Build
+build/
+release/
+
+# OS
+.DS_Store
+Thumbs.db

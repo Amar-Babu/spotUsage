@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotUsage</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">S</div>
+                <div class="brand-text">
+                    <span class="brand-name">SpotUsage</span>
+                    <span class="brand-sub">Claude API Gateway</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="overview">
+                    <span class="nav-icon">&#9702;</span> Overview
+                </button>
+                <button class="nav-item" data-tab="connect">
+                    <span class="nav-icon">&#9121;</span> Connect
+                </button>
+                <button class="nav-item" data-tab="controls">
+                    <span class="nav-icon">&#9682;</span> Thresholds
+                </button>
+                <button class="nav-item" data-tab="settings">
+                    <span class="nav-icon">&#9881;</span> Settings
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="pill-row">
+                    <div class="pill"><span id="sessionDot" class="dot gray"></span> <span id="sessionPill">Session —</span></div>
+                    <div class="pill"><span id="gatewayDot" class="dot gray"></span> <span id="gatewayPill">Gateway —</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="content">
+            <header class="topbar">
+                <div>
+                    <div class="topbar-title" id="pageTitle">Overview</div>
+                    <div class="topbar-desc" id="pageDesc">Live usage across your session and weekly windows</div>
+                </div>
+                <div class="topbar-actions">
+                    <span id="sourceBadge" class="badge badge-neutral">—</span>
+                </div>
+            </header>
+
+            <main class="page">
+                <!-- Overview tab -->
+                <section id="tab-overview" class="tab-panel">
+                    <div class="page-section">
+                        <div class="cards-row">
+                            <div class="card usage-card">
+                                <div class="usage-card-top">
+                                    <div>
+                                        <div class="usage-card-label">Session</div>
+                                        <div class="usage-card-sub">5-hour rolling window</div>
+                                    </div>
+                                    <div class="usage-card-percent" id="sessionPercent">—</div>
+                                </div>
+                                <div class="usage-bar" style="margin-top:14px">
+                                    <div class="usage-bar-fill" id="sessionBarFill" style="width:0%"></div>
+                                </div>
+                                <div class="usage-card-footer">
+                                    <span id="sessionTokens">— tokens</span>
+                                    <span id="sessionReset">—</span>
+                                </div>
+                            </div>
+                            <div class="card usage-card">
+                                <div class="usage-card-top">
+                                    <div>
+                                        <div class="usage-card-label">Weekly</div>
+                                        <div class="usage-card-sub">7-day rolling window</div>
+                                    </div>
+                                    <div class="usage-card-percent" id="weeklyPercent">—</div>
+                                </div>
+                                <div class="usage-bar" style="margin-top:14px">
+                                    <div class="usage-bar-fill" id="weeklyBarFill" style="width:0%"></div>
+                                </div>
+                                <div class="usage-card-footer">
+                                    <span id="weeklyTokens">— tokens</span>
+                                    <span id="weeklyReset">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page-section">
+                        <div class="section-title">System</div>
+                        <div class="card">
+                            <div class="stat-row"><span class="stat-label">Data source</span><span id="statDataSource" class="badge badge-neutral">—</span></div>
+                            <div class="stat-row"><span class="stat-label">Gateway</span><span id="statGateway" class="badge badge-neutral">—</span></div>
+                            <div class="stat-row"><span class="stat-label">Session threshold</span><span class="stat-value" id="statSessionThreshold">—</span></div>
+                            <div class="stat-row"><span class="stat-label">Weekly threshold</span><span class="stat-value" id="statWeeklyThreshold">—</span></div>
+                            <div class="stat-row"><span class="stat-label">Last scan</span><span class="stat-value" id="statLastScan">—</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Connect tab -->
+                <section id="tab-connect" class="tab-panel" style="display:none">
+                    <div class="page-section">
+                        <div class="card">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                                <div>
+                                    <h2>Gateway status</h2>
+                                    <p class="card-desc" style="margin-bottom:0" id="connectGatewayUrl">—</p>
+                                </div>
+                                <span id="connectReachable" class="badge badge-neutral">Checking…</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-section">
+                        <div class="section-title">Step 1 — Point Claude Code at the gateway</div>
+                        <div class="card">
+                            <h3>Environment variable (recommended)</h3>
+                            <p class="card-desc">Run once in your shell, or add to ~/.zshrc / ~/.bash_profile:</p>
+                            <div class="code-block" id="envSnippet">
+                                <button class="copy-btn" data-copy-target="envSnippet">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-section">
+                        <div class="section-title">Step 2 — Verify it's working</div>
+                        <div class="card">
+                            <h3>Send a test prompt</h3>
+                            <div class="code-block" id="testSnippet">claude "Say hello"<button class="copy-btn" data-copy-target="testSnippet">Copy</button></div>
+                            <p class="help-text">Watch the Overview tab — session usage should tick up once the response comes back.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Thresholds tab -->
+                <section id="tab-controls" class="tab-panel" style="display:none">
+                    <div class="page-section">
+                        <div class="card">
+                            <h2>Gateway control</h2>
+                            <div style="margin-top:14px">
+                                <div class="status-display">
+                                    <span id="ctrlRunning" class="badge badge-neutral">—</span>
+                                    <span id="ctrlBlocked" class="badge badge-neutral">—</span>
+                                </div>
+                                <div class="button-group">
+                                    <button class="btn btn-primary" id="btnStartGateway">Start gateway</button>
+                                    <button class="btn btn-danger" id="btnStopGateway">Stop gateway</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-section">
+                        <div class="card">
+                            <h2>Threshold configuration</h2>
+                            <p class="card-desc">Session and weekly usage are read live from Anthropic when available.</p>
+                            <div class="control-section">
+                                <label for="sessionThresholdInput">Session (5h) threshold (%)</label>
+                                <div class="input-group">
+                                    <input type="range" id="sessionThresholdRange" min="10" max="100" step="5">
+                                    <input type="number" id="sessionThresholdInput" min="10" max="100">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+                            <div class="control-section">
+                                <label for="weeklyThresholdInput">Weekly (7d) threshold (%)</label>
+                                <div class="input-group">
+                                    <input type="range" id="weeklyThresholdRange" min="10" max="100" step="5">
+                                    <input type="number" id="weeklyThresholdInput" min="10" max="100">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="btnSaveThresholds">Save thresholds</button>
+                            <div id="thresholdMessage"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings tab -->
+                <section id="tab-settings" class="tab-panel" style="display:none">
+                    <div class="page-section">
+                        <div class="card">
+                            <h2>Model mappings</h2>
+                            <p class="card-desc">Configure which models are exposed via the gateway and how they map to Claude models.</p>
+                            <div class="models-list" id="modelsList"></div>
+                            <div class="add-model">
+                                <h3>Add new model</h3>
+                                <div class="form-group">
+                                    <input type="text" id="exposedModelInput" placeholder="Exposed model name (e.g., gpt-4-like)">
+                                    <input type="text" id="claudeModelInput" placeholder="Claude model ID (e.g., claude-3-5-sonnet-20241022)">
+                                    <button class="btn btn-primary" id="btnAddModel">Add model</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-section">
+                        <div class="card">
+                            <h2>API configuration</h2>
+                            <div class="config-item"><span class="label">Gateway port</span><span class="value" id="cfgGatewayPort">—</span></div>
+                            <div class="config-item"><span class="label">API port</span><span class="value" id="cfgApiPort">—</span></div>
+                            <div class="config-item"><span class="label">Notification frequency</span><span class="value" id="cfgNotifFreq">—</span></div>
+                            <div class="form-group" style="margin-top:14px">
+                                <label for="refreshIntervalInput">Refresh interval (seconds)</label>
+                                <div class="input-with-button">
+                                    <input type="number" id="refreshIntervalInput" min="1">
+                                    <button class="btn btn-primary btn-sm" id="btnSaveRefresh">Save</button>
+                                </div>
+                            </div>
+                            <div id="settingsMessage"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

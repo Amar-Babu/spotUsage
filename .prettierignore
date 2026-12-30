@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+frontend/build/
+frontend/dist/
+frontend/out/
+bin/
+dist/
+out/
+coverage/
+
+# Generated or vendored files
+package-lock.json
+*.min.js
+backend/webui/static/
+
+# Go is formatted by gofmt, not prettier
+*.go
+go.sum
+go.mod

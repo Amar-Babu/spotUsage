@@ -1,0 +1,438 @@
+/* Tray popover — visual system shared conceptually with dashboard.css:
+   neutral surface, single accent (systemBlue), status conveyed by hue not
+   saturation-maxed alert blocks, generous whitespace over dense stacking. */
+
+:root {
+    --accent: #da7756;
+    --success: #30d158;
+    --warning: #ff9f0a;
+    --danger: #ff453a;
+
+    --surface: #ffffff;
+    --surface-raised: rgba(0, 0, 0, 0.035);
+    --border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.12);
+    --text-primary: #1d1d1f;
+    --text-secondary: rgba(0, 0, 0, 0.55);
+    --text-tertiary: rgba(0, 0, 0, 0.35);
+    --shadow: 0 20px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --success: #32d74b;
+        --warning: #ff9f0a;
+        --danger: #ff453a;
+
+        --surface: #1e1e20;
+        --surface-raised: rgba(255, 255, 255, 0.06);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.14);
+        --text-primary: #f5f5f7;
+        --text-secondary: rgba(255, 255, 255, 0.58);
+        --text-tertiary: rgba(255, 255, 255, 0.38);
+        --shadow: 0 20px 48px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+}
+
+.app {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    backdrop-filter: blur(60px) saturate(1.6);
+    -webkit-backdrop-filter: blur(60px) saturate(1.6);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-primary);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.section {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0;
+    flex-shrink: 0;
+}
+
+/* Header: overall status dot + label, no longer bottom-bordered off from
+   the usage cards below it — a soft heading rather than a boxed banner. */
+.usage-indicator-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 2px 2px 0;
+}
+
+.usage-indicator-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.usage-indicator-dot.green {
+    background: var(--success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+.usage-indicator-dot.orange {
+    background: var(--warning);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
+.usage-indicator-dot.red {
+    background: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
+.usage-indicator-dot.gray {
+    background: var(--text-tertiary);
+}
+
+.usage-indicator-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+/* Usage items: each on its own quiet card instead of bar-in-a-list, so the
+   percent reads as the hero number rather than competing with the label. */
+.usage-item {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px 14px;
+    background: var(--surface-raised);
+    border-radius: 10px;
+}
+
+.usage-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.usage-label {
+    font-size: 12.5px;
+    font-weight: 590;
+    color: var(--text-primary);
+}
+
+.usage-percent {
+    font-size: 20px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+
+.usage-bar {
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.usage-bar.green .usage-fill {
+    background: var(--success);
+}
+
+.usage-bar.orange .usage-fill {
+    background: var(--warning);
+}
+
+.usage-bar.red .usage-fill {
+    background: var(--danger);
+}
+
+.usage-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.usage-reset {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+
+.usage-reset-clock {
+    margin-left: auto;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Status row */
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+}
+
+.status-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.status-value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.status-item-with-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-sync-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.status-sync-info .status-label {
+    display: block;
+    font-size: 11px;
+}
+
+.status-sync-info .status-value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+}
+
+.btn-refresh-inline {
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 10px;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.1s ease;
+    outline: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.btn-refresh-inline:hover:not(:disabled) {
+    background: var(--border);
+    border-color: var(--border-strong);
+}
+
+.btn-refresh-inline:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.btn-refresh-inline:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Footer */
+.footer {
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    flex: 1;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        transform 0.1s ease,
+        opacity 0.15s ease;
+    outline: none;
+}
+
+.btn.btn-primary {
+    background: var(--accent);
+    color: white;
+}
+
+.btn.btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 85%, black);
+}
+
+.btn.btn-secondary {
+    background: var(--surface-raised);
+    color: var(--text-primary);
+}
+
+.btn.btn-secondary:hover:not(:disabled) {
+    background: var(--border);
+}
+
+.btn.btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--border);
+}
+
+.btn.btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.btn.btn-icon-only {
+    flex: 0 0 30px;
+    width: 30px;
+    padding: 0;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.btn.btn-icon-only:hover:not(:disabled) {
+    background: var(--border);
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.spin {
+    display: inline-block;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Error / notice alert — a quiet tinted card in the offending color at low
+   opacity, not a solid red block. A solid alert color reads as "the app is
+   broken"; this reads as "here's a status worth your attention," which
+   matches what it actually is most of the time (a transient fetch issue). */
+.error-alert {
+    display: flex;
+    gap: 10px;
+    padding: 11px 12px;
+    background: color-mix(in srgb, var(--warning) 12%, var(--surface-raised));
+    border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.error-alert.reauth {
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface-raised));
+    border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.error-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--warning);
+}
+
+.error-alert.reauth .error-icon {
+    color: var(--danger);
+}
+
+.error-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.error-content strong {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: var(--text-primary);
+    font-size: 12px;
+}
+
+.error-message {
+    margin-bottom: 5px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    word-break: break-word;
+    font-size: 11.5px;
+}
+
+.error-hint {
+    color: var(--text-secondary);
+    font-size: 11.5px;
+}
+
+.error-hint code {
+    background: var(--surface-raised);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 11px;
+}
+
+.refresh-error-message {
+    font-size: 11px;
+    color: var(--danger);
+    font-weight: 500;
+    padding: 6px 8px;
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    border-radius: 6px;
+}
